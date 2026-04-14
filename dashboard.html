@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="header">
+<h1>PGEP Admin Dashboard</h1>
+</div>
+
+<div class="container">
+<div id="list"></div>
+</div>
+
+<script>
+async function load(){
+    const res = await fetch("/users");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach(u => {
+        list.innerHTML += `
+        <div class="card">
+            <b>${u.id}</b><br>
+            ${u.firstName} ${u.lastName}<br>
+            ${u.email}<br>
+            Status: ${u.status}<br><br>
+
+            <button onclick="updateStatus('${u.id}', 'Approved')">Approve</button>
+            <button onclick="updateStatus('${u.id}', 'Rejected')">Reject</button>
+        </div>
+        `;
+    });
+}
+
+async function updateStatus(id, status){
+    await fetch("/update", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ id, status })
+    });
+
+    load();
+}
+
+load();
+</script>
+
+</body>
+</html>
